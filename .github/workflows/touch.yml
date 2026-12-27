@@ -1,0 +1,25 @@
+name: touch
+on:
+  push:
+    branches: [ci-touch]
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, windows-11-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 180
+    steps:
+      - run: git config --global core.longpaths true
+      - uses: actions/checkout@v4
+      - uses: compnerd/gha-setup-swift@main
+        with:
+          swift-version: swift-6.4.4-release
+          swift-build: 6.4.4-RELEASE
+      - run: swift --version
+      - shell: pwsh
+        run: |
+          swift build --build-tests --scratch-path C:\b
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          swift test --skip-build --scratch-path C:\b --no-parallel --filter 'TouchTaskActionTests|CommandLineSpecTests|BuiltinTaskActions|TaskConstructionTests|ResourcesTaskConstruction'
